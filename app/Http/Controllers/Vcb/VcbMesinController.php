@@ -34,7 +34,9 @@ class VcbMesinController extends Controller
 
         $labels = array_column($rows, 'mesin');
         $targets = array_column($rows, 'total_target_qty');
-        $actuals = array_column($rows, 'total_qty_aktual');
+        // Batang = qty ber-SPH standar, pembilang yang sama dengan achievement_pct
+        // (Cara B), supaya batang vs garis target cocok dengan label persennya.
+        $actuals = array_column($rows, 'qty_berstandar');
 
         /*
          * Warna dari achievement_pct langsung, SAMA PERSIS dengan badge tabel

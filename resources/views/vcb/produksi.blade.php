@@ -394,11 +394,29 @@ function buildAllChart(labels, achievements, trafficLights, karyawanIds) {
     });
 }
 
+/*
+ * Achievement gabungan = Cara B, sama dengan AchievementProduksi di server:
+ * Σ qty ber-SPH standar ÷ Σ target. JANGAN rata-rata achievement_pct per
+ * operator dan JANGAN pakai total_qty_aktual (memuat qty tanpa target).
+ */
+function pctCaraB(table) {
+    const qty = table.reduce((s,r) => s + (r.qty_berstandar ?? 0), 0);
+    const tgt = table.reduce((s,r) => s + r.total_target_qty, 0);
+    return tgt > 0 ? Math.round(qty / tgt * 1000) / 10 : 0;
+}
+
+/* Sesi tanpa SPH standar tidak ikut achievement — ditandai, jangan hilang diam-diam. */
+function tandaTanpaStd(n) {
+    return n > 0
+        ? ` <span style="color:#b45309;font-size:10px" title="${n} sesi tanpa SPH standar, tidak dihitung di achievement">(${n} tanpa std)</span>`
+        : '';
+}
+
 function renderAllKpi(table) {
     const totalQty    = table.reduce((s,r) => s + r.total_qty_aktual, 0);
     const totalTarget = table.reduce((s,r) => s + r.total_target_qty, 0);
     const totalHours  = table.reduce((s,r) => s + r.total_duration_hours, 0);
-    const overallPct  = totalTarget > 0 ? Math.round(totalQty / totalTarget * 1000) / 10 : 0;
+    const overallPct  = pctCaraB(table);
     // Hitung dari angkanya, BUKAN dari traffic_light: field itu untuk tampilan dan
     // memisahkan EXCEED (>100) dari ACHIEVED (=100), jadi 'success' saja tak pernah
     // memuat operator yang melampaui target.
@@ -444,7 +462,7 @@ function renderAllTable(table) {
                 ${escHtml(row.karyawan)}
                 <i class="bi bi-box-arrow-in-right" style="font-size:10px;color:var(--text-4);margin-left:4px"></i>
             </td>
-            <td style="text-align:center;color:var(--text-3)">${sessions}</td>
+            <td style="text-align:center;color:var(--text-3)">${sessions}${tandaTanpaStd(row.sesi_tanpa_std)}</td>
             <td style="text-align:right;color:var(--text-3)">${row.total_duration_hours}j</td>
             <td style="text-align:right;color:var(--text-3)">${n(Math.round(row.total_target_qty))}</td>
             <td style="text-align:right;font-weight:600">${n(row.total_qty_aktual)}</td>
@@ -459,10 +477,7 @@ function renderAllTable(table) {
     const totalDur = table.reduce((s,r) => s + r.total_duration_hours, 0);
     const totalTgt = table.reduce((s,r) => s + r.total_target_qty, 0);
     const totalAct = table.reduce((s,r) => s + r.total_qty_aktual, 0);
-    // Achievement footer = rata-rata achievement per operator (Opsi A)
-    const oPct = table.length > 0
-        ? Math.round(table.reduce((s,r) => s + r.achievement_pct, 0) / table.length * 10) / 10
-        : 0;
+    const oPct = pctCaraB(table);
 
     document.getElementById('ftAllDur').textContent = totalDur.toFixed(1) + 'j';
     document.getElementById('ftAllTgt').textContent = n(Math.round(totalTgt));
