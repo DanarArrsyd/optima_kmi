@@ -16,8 +16,8 @@ use Illuminate\Support\Facades\DB;
  * memecah per mesin/operator dan dari OeeService yang per satu mesin.
  *
  * Definisi sengaja MEMINJAM yang sudah dipakai app, bukan bikin baru:
- *   - Achievement : qty_aktual ÷ (waktu kerja × sph_standar_produksi), sama
- *     seperti DashboardService::getVcbMesin(). Pembilangnya barang BAIK saja.
+ *   - Achievement : Cara B dari AchievementProduksi (dipakai juga VCB Produksi &
+ *     Mesin). Pembilangnya barang BAIK saja, dari baris ber-SPH standar saja.
  *   - Availability: jam jendela kalender − downtime breakdown − waktu dandori,
  *     dari MaintenanceDashboardService. Lihat catatan basis kalender di bawah.
  *   - Performance : (qty_aktual + qty_ng) ÷ output teoretis, sama seperti
@@ -73,25 +73,14 @@ class OverviewService
             ->when($shiftId, fn ($q) => $q->where('id_shift', $shiftId))
             ->get(['id_part_proses', 'id_shift', 'qty_aktual', 'jam_start', 'jam_finish']);
 
-        $qty = 0;
-        $target = 0.0;
-
-        foreach ($rows as $r) {
-            $qty += (int) $r->qty_aktual;
-
-            $std = (float) ($r->partProses->sph_standar_produksi ?? 0);
-            $jam = (float) $r->waktu_kerja_jam;
-            if ($std > 0 && $jam > 0) {
-                $target += $std * $jam;
-            }
-        }
+        // Cara B — satu definisi untuk semua halaman, lihat AchievementProduksi.
+        // pct null (bukan 0) kalau tak ada target: donut 0% terlihat seperti gagal total.
+        $achv = AchievementProduksi::hitung($rows);
 
         return [
-            // null, bukan 0: "tidak ada target yang bisa dibandingkan" berbeda
-            // dari "tercapai 0%". Nol bikin donut terlihat seperti gagal total.
-            'pct' => $target > 0 ? round($qty / $target * 100, 2) : null,
-            'qty' => $qty,
-            'target' => round($target, 2),
+            'pct' => $achv['pct'],
+            'qty' => (int) $rows->sum('qty_aktual'),
+            'target' => $achv['target'],
         ];
     }
 
