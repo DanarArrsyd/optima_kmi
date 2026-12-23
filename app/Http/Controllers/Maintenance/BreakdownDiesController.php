@@ -14,6 +14,7 @@ use App\Models\MasterPart;
 use App\Models\TransaksiBreakdownDies;
 use App\Services\BreakdownDiesService;
 use App\Services\BreakdownDiesWriteService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromArray;
@@ -32,11 +33,7 @@ class BreakdownDiesController extends Controller
 
     public function export(Request $request)
     {
-        return Excel::download(new BreakdownDiesExport(
-            $request->input('date_from'),
-            $request->input('date_to'),
-            (int) $request->input('part_id', 0) ?: null,
-        ), 'breakdown_dies.xlsx');
+        return Excel::download(new BreakdownDiesExport($this->tersaring($this->bacaFilter($request))), 'breakdown_dies.xlsx');
     }
 
     public function import(Request $request)
@@ -79,7 +76,8 @@ class BreakdownDiesController extends Controller
         return Excel::download($export, 'template_breakdown_dies.xlsx');
     }
 
-    public function index(Request $request)
+    /** Filter dock, sudah berisi nilai bawaan. Kuncinya = nama variabel di view. */
+    private function bacaFilter(Request $request): array
     {
         $dateFrom = $request->input('date_from', date('Y-m-01'));
         $dateTo = $request->input('date_to', date('Y-m-d'));
@@ -93,7 +91,16 @@ class BreakdownDiesController extends Controller
         $filterCustomer = trim((string) $request->input('filter_customer', ''));
         $filterProsesId = (int) $request->input('filter_proses_id', 0);
 
-        $breakdowns = TransaksiBreakdownDies::with('partProses.part')
+        return compact('dateFrom', 'dateTo', 'partId', 'pakaiTanggal', 'filterPic', 'filterStatus', 'filterCustomer', 'filterProsesId');
+    }
+
+    /**
+     * Baris breakdown sesuai filter dock. Dipakai tabel DAN ekspor, supaya isi
+     * file selalu sama dengan isi tabel.
+     */
+    private function tersaring(array $f): Builder
+    {
+        return TransaksiBreakdownDies::with('partProses.part')
             /* whereDate, BUKAN whereBetween.
 
              Laravel menulis "2026-08-20 00:00:00" ke kolom bertipe date.
@@ -104,14 +111,21 @@ class BreakdownDiesController extends Controller
              Akibatnya bukan sekadar beda hasil: fitur ini jadi tidak mungkin
              diuji, karena suite berjalan di SQLite. whereDate membandingkan
              bagian tanggalnya saja di kedua dialek. */
-            ->when($pakaiTanggal, fn ($q) => $q
-                ->whereDate('tanggal_breakdown', '>=', $dateFrom)
-                ->whereDate('tanggal_breakdown', '<=', $dateTo))
-            ->when($partId, fn ($q) => $q->whereHas('partProses', fn ($p) => $p->where('id_part', $partId)))
-            ->when($filterProsesId, fn ($q) => $q->where('id_part_proses', $filterProsesId))
-            ->when($filterPic !== '', fn ($q) => $q->where('pic_maintenance', $filterPic))
-            ->when($filterStatus !== '', fn ($q) => $q->where('status_breakdown', $filterStatus))
-            ->when($filterCustomer !== '', fn ($q) => $q->whereHas('partProses.part', fn ($p) => $p->where('customer', $filterCustomer)))
+            ->when($f['pakaiTanggal'], fn ($q) => $q
+                ->whereDate('tanggal_breakdown', '>=', $f['dateFrom'])
+                ->whereDate('tanggal_breakdown', '<=', $f['dateTo']))
+            ->when($f['partId'], fn ($q) => $q->whereHas('partProses', fn ($p) => $p->where('id_part', $f['partId'])))
+            ->when($f['filterProsesId'], fn ($q) => $q->where('id_part_proses', $f['filterProsesId']))
+            ->when($f['filterPic'] !== '', fn ($q) => $q->where('pic_maintenance', $f['filterPic']))
+            ->when($f['filterStatus'] !== '', fn ($q) => $q->where('status_breakdown', $f['filterStatus']))
+            ->when($f['filterCustomer'] !== '', fn ($q) => $q->whereHas('partProses.part', fn ($p) => $p->where('customer', $f['filterCustomer'])));
+    }
+
+    public function index(Request $request)
+    {
+        $filter = $this->bacaFilter($request);
+
+        $breakdowns = $this->tersaring($filter)
             ->orderByDesc('tanggal_breakdown')->orderByDesc('id')
             ->paginate(50)->withQueryString();
 
@@ -119,15 +133,8 @@ class BreakdownDiesController extends Controller
             'breakdowns' => $breakdowns,
             'partList' => MasterPart::with('proses')->orderBy('part_no')->get(),
             'picMaintenance' => MasterKaryawan::where('departemen', 'Maintenance')->aktif()->orderBy('nama_karyawan')->get(),
-            'dateFrom' => $dateFrom,
-            'dateTo' => $dateTo,
-            'partId' => $partId,
             'customers' => MasterPart::distinct()->orderBy('customer')->pluck('customer')->filter()->values(),
-            'pakaiTanggal' => $pakaiTanggal,
-            'filterPic' => $filterPic,
-            'filterStatus' => $filterStatus,
-            'filterCustomer' => $filterCustomer,
-            'filterProsesId' => $filterProsesId,
+            ...$filter,
         ]);
     }
 

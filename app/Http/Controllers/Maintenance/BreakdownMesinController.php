@@ -15,6 +15,7 @@ use App\Models\MasterMesin;
 use App\Models\TransaksiBreakdownMesin;
 use App\Services\BreakdownMesinService;
 use App\Services\BreakdownMesinWriteService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromArray;
@@ -34,11 +35,7 @@ class BreakdownMesinController extends Controller
 
     public function export(Request $request)
     {
-        return Excel::download(new BreakdownMesinExport(
-            $request->input('date_from'),
-            $request->input('date_to'),
-            $this->mesinIds($request, 'mesin_id'),
-        ), 'breakdown_mesin.xlsx');
+        return Excel::download(new BreakdownMesinExport($this->tersaring($this->bacaFilter($request))), 'breakdown_mesin.xlsx');
     }
 
     public function import(Request $request)
@@ -81,7 +78,8 @@ class BreakdownMesinController extends Controller
         return Excel::download($export, 'template_breakdown_mesin.xlsx');
     }
 
-    public function index(Request $request)
+    /** Filter dock, sudah berisi nilai bawaan. Kuncinya = nama variabel di view. */
+    private function bacaFilter(Request $request): array
     {
         $dateFrom = $request->input('date_from', date('Y-m-01'));
         $dateTo = $request->input('date_to', date('Y-m-d'));
@@ -93,7 +91,16 @@ class BreakdownMesinController extends Controller
         $filterPic = trim((string) $request->input('filter_pic', ''));
         $filterStatus = trim((string) $request->input('filter_status', ''));
 
-        $breakdowns = TransaksiBreakdownMesin::with('mesin')
+        return compact('dateFrom', 'dateTo', 'mesinIds', 'pakaiTanggal', 'filterPic', 'filterStatus');
+    }
+
+    /**
+     * Baris breakdown sesuai filter dock. Dipakai tabel DAN ekspor, supaya isi
+     * file selalu sama dengan isi tabel.
+     */
+    private function tersaring(array $f): Builder
+    {
+        return TransaksiBreakdownMesin::with('mesin')
             /* whereDate, BUKAN whereBetween.
 
              Laravel menulis "2026-08-20 00:00:00" ke kolom bertipe date.
@@ -104,12 +111,19 @@ class BreakdownMesinController extends Controller
              Akibatnya bukan sekadar beda hasil: fitur ini jadi tidak mungkin
              diuji, karena suite berjalan di SQLite. whereDate membandingkan
              bagian tanggalnya saja di kedua dialek. */
-            ->when($pakaiTanggal, fn ($q) => $q
-                ->whereDate('tanggal_breakdown', '>=', $dateFrom)
-                ->whereDate('tanggal_breakdown', '<=', $dateTo))
-            ->when($mesinIds, fn ($q) => $q->whereIn('id_mesin', $mesinIds))
-            ->when($filterPic !== '', fn ($q) => $q->where('pic_maintenance', $filterPic))
-            ->when($filterStatus !== '', fn ($q) => $q->where('status_breakdown', $filterStatus))
+            ->when($f['pakaiTanggal'], fn ($q) => $q
+                ->whereDate('tanggal_breakdown', '>=', $f['dateFrom'])
+                ->whereDate('tanggal_breakdown', '<=', $f['dateTo']))
+            ->when($f['mesinIds'], fn ($q) => $q->whereIn('id_mesin', $f['mesinIds']))
+            ->when($f['filterPic'] !== '', fn ($q) => $q->where('pic_maintenance', $f['filterPic']))
+            ->when($f['filterStatus'] !== '', fn ($q) => $q->where('status_breakdown', $f['filterStatus']));
+    }
+
+    public function index(Request $request)
+    {
+        $filter = $this->bacaFilter($request);
+
+        $breakdowns = $this->tersaring($filter)
             ->orderByDesc('tanggal_breakdown')->orderByDesc('id')
             ->paginate(50)->withQueryString();
 
@@ -117,12 +131,7 @@ class BreakdownMesinController extends Controller
             'breakdowns' => $breakdowns,
             'mesinList' => MasterMesin::orderBy('id_mesin')->get(),
             'picList' => MasterKaryawan::where('departemen', 'Maintenance')->aktif()->orderBy('nama_karyawan')->get(),
-            'pakaiTanggal' => $pakaiTanggal,
-            'filterPic' => $filterPic,
-            'filterStatus' => $filterStatus,
-            'dateFrom' => $dateFrom,
-            'dateTo' => $dateTo,
-            'mesinIds' => $mesinIds,
+            ...$filter,
         ]);
     }
 
