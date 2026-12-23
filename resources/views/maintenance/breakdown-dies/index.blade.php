@@ -49,10 +49,10 @@ $filterActive = $partId || $filterProsesId || $filterPic !== '' || $filterStatus
         <i class="bi bi-file-earmark-arrow-up"></i>Import Excel
     </button>
     @endif
-    <button type="button" class="erp-tb-btn"
-            onclick="document.getElementById('exportDiesPanel').classList.toggle('d-none')">
+    {{-- Ekspor membawa filter yang sedang aktif: isi file = isi tabel. --}}
+    <a href="{{ route('maintenance.breakdown-dies.export', request()->query()) }}" class="erp-tb-btn">
         <i class="bi bi-file-earmark-excel"></i>Export Excel
-    </button>
+    </a>
 
     <a href="{{ route('maintenance.breakdown-dies.index') }}" class="erp-tb-btn">
         <i class="bi bi-arrow-clockwise"></i>Refresh
@@ -99,16 +99,6 @@ $filterActive = $partId || $filterProsesId || $filterPic !== '' || $filterStatus
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 @endif
-
-{{-- Export Panel --}}
-<x-export-modal
-    panelId="exportBreakdownDiesPanel"
-    :exportUrl="route('maintenance.breakdown-dies.export')"
-    title="Export Breakdown Dies"
-    :dateFrom="$dateFrom"
-    :dateTo="$dateTo"
-    :showProses="false"
-/>
 
 {{-- Import Panel --}}
 @if($bolehTulis)

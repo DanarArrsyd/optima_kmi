@@ -2,18 +2,15 @@
 
 namespace App\Exports;
 
-use App\Models\TransaksiBreakdownDies;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Enumerable;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 
 class BreakdownDiesExport implements FromCollection, WithHeadings
 {
-    public function __construct(
-        private ?string $dateFrom = null,
-        private ?string $dateTo = null,
-        private ?int $partId = null,
-    ) {}
+    /** @param  Builder  $query  baris yang sudah disaring controller, sama dengan tabelnya */
+    public function __construct(private Builder $query) {}
 
     public function headings(): array
     {
@@ -29,18 +26,7 @@ class BreakdownDiesExport implements FromCollection, WithHeadings
 
     public function collection(): Enumerable
     {
-        $q = TransaksiBreakdownDies::with('partProses.part');
-        if ($this->dateFrom) {
-            $q->whereDate('tanggal_breakdown', '>=', $this->dateFrom);
-        }
-        if ($this->dateTo) {
-            $q->whereDate('tanggal_breakdown', '<=', $this->dateTo);
-        }
-        if ($this->partId) {
-            $q->whereHas('partProses', fn ($p) => $p->where('id_part', $this->partId));
-        }
-
-        return $q->orderBy('tanggal_breakdown')->orderBy('id')->get()->map(fn ($b) => [
+        return $this->query->orderBy('tanggal_breakdown')->orderBy('id')->get()->map(fn ($b) => [
             $b->no_lkd,
             $b->partProses?->part?->part_no ?? '',
             $b->partProses?->part?->part_name ?? '',
