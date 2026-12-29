@@ -344,23 +344,23 @@ class DandoriBatchTest extends TestCase
         $this->assertSame(0, TransaksiDandoriRincian::count());
     }
 
-    public function test_rows_json_menampung_100_baris_batas_server(): void
+    public function test_rows_json_menampung_200_baris_batas_server(): void
     {
         $rows = [];
-        for ($i = 0; $i < 100; $i++) {
+        for ($i = 0; $i < 200; $i++) {
             $rows[] = $this->baris(['rincian' => [
                 ['id_losstime' => $this->ref['losstime'], 'actual_menit' => 10 + $i],
             ]]);
         }
 
         $this->kirimJson($rows)->assertRedirect(route('input.dandori.index'));
-        $this->assertSame(100, TransaksiDandoriRincian::count());
+        $this->assertSame(200, TransaksiDandoriRincian::count());
     }
 
-    public function test_lebih_dari_100_baris_ditolak(): void
+    public function test_lebih_dari_200_baris_ditolak(): void
     {
         $rows = [];
-        for ($i = 0; $i < 101; $i++) {
+        for ($i = 0; $i < 201; $i++) {
             $rows[] = $this->baris(['rincian' => [
                 ['id_losstime' => $this->ref['losstime'], 'actual_menit' => 10 + $i],
             ]]);

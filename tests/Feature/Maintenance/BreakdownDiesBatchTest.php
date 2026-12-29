@@ -340,21 +340,21 @@ class BreakdownDiesBatchTest extends TestCase
         $this->assertSame(0, TransaksiBreakdownDies::count());
     }
 
-    public function test_rows_json_menampung_100_baris_batas_server(): void
+    public function test_rows_json_menampung_200_baris_batas_server(): void
     {
         $rows = [];
-        for ($i = 1; $i <= 100; $i++) {
+        for ($i = 1; $i <= 200; $i++) {
             $rows[] = $this->baris(['nomor_urut' => $i]);
         }
 
         $this->kirimJson($rows)->assertRedirect(route('maintenance.breakdown-dies.index'));
-        $this->assertSame(100, TransaksiBreakdownDies::count());
+        $this->assertSame(200, TransaksiBreakdownDies::count());
     }
 
-    public function test_lebih_dari_100_baris_ditolak(): void
+    public function test_lebih_dari_200_baris_ditolak(): void
     {
         $rows = [];
-        for ($i = 1; $i <= 101; $i++) {
+        for ($i = 1; $i <= 201; $i++) {
             $rows[] = $this->baris(['nomor_urut' => $i]);
         }
 

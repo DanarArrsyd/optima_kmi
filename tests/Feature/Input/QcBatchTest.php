@@ -217,22 +217,22 @@ class QcBatchTest extends TestCase
         $this->assertSame(0, TransaksiQc::count());
     }
 
-    public function test_rows_json_menampung_100_baris_batas_server(): void
+    public function test_rows_json_menampung_200_baris_batas_server(): void
     {
         $rows = [];
-        for ($i = 0; $i < 100; $i++) {
+        for ($i = 0; $i < 200; $i++) {
             $tgl = date('Y-m-d', strtotime("2026-07-28 -{$i} day"));
             $rows[] = $this->baris(['qty_ok' => 10 + $i, 'tgl_pengecekan' => $tgl, 'tgl_produksi_part' => $tgl]);
         }
 
         $this->kirimJson($rows)->assertRedirect(route('input.qc.index'));
-        $this->assertSame(100, TransaksiQc::count());
+        $this->assertSame(200, TransaksiQc::count());
     }
 
-    public function test_lebih_dari_100_baris_ditolak(): void
+    public function test_lebih_dari_200_baris_ditolak(): void
     {
         $rows = [];
-        for ($i = 0; $i < 101; $i++) {
+        for ($i = 0; $i < 201; $i++) {
             $rows[] = $this->baris(['qty_ok' => 10 + $i]);
         }
 
