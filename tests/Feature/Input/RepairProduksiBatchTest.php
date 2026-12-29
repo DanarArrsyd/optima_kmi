@@ -53,6 +53,22 @@ class RepairProduksiBatchTest extends TestCase
         $this->assertDatabaseCount('transaksi_repair_produksi', 2);
     }
 
+    public function test_batas_100_baris_per_submit(): void
+    {
+        $rows = [];
+        for ($i = 0; $i < 101; $i++) {
+            $rows[] = $this->baris(['tanggal_repair_produksi' => date('Y-m-d', strtotime("2026-09-01 -{$i} day"))]);
+        }
+
+        $this->post(route('input.repair-produksi.batch'), ['rows_json' => json_encode($rows)])
+            ->assertSessionHasErrors(['rows' => 'Maksimal 100 baris per submit.']);
+        $this->assertDatabaseCount('transaksi_repair_produksi', 0);
+
+        $this->post(route('input.repair-produksi.batch'), ['rows_json' => json_encode(array_slice($rows, 0, 100))])
+            ->assertRedirect(route('input.repair-produksi.index'));
+        $this->assertDatabaseCount('transaksi_repair_produksi', 100);
+    }
+
     public function test_batch_menolak_baris_tanpa_qty(): void
     {
         $response = $this->post(route('input.repair-produksi.batch'), [

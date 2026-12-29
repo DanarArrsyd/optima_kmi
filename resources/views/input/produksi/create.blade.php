@@ -365,7 +365,7 @@
         <form method="POST" action="{{ route('input.produksi.batch') }}" id="formBatch" class="mt-3"
               @submit="pindahkanKeBackup()">
             @csrf
-            {{-- 50 baris (batas server) × field flat (13 pokok + hingga 4 NG
+            {{-- 100 baris (batas server) × field flat (13 pokok + hingga 4 NG
                  + 4 dandori) bisa melewati max_input_vars bawaan PHP (1000).
                  PHP memotong $_POST diam-diam kalau itu terjadi — cuma
                  menulis warning ke log, sementara batch tampak ditolak tanpa

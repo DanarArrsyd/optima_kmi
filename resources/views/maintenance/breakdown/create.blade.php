@@ -229,7 +229,7 @@
         <form method="POST" action="{{ route('maintenance.breakdown.batch') }}" id="formBatch" class="mt-3"
               @submit="pindahkanKeBackup()">
             @csrf
-            {{-- 50 baris (batas server) × field flat bisa melewati max_input_vars
+            {{-- 100 baris (batas server) × field flat bisa melewati max_input_vars
                  bawaan PHP (1000), yang memotong $_POST diam-diam. Dikirim
                  sebagai satu field JSON supaya jumlah baris tidak lagi terikat
                  batas variabel input sama sekali. --}}
