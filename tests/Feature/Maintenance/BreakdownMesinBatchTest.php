@@ -46,7 +46,7 @@ class BreakdownMesinBatchTest extends TestCase
     {
         return [
             'nomor_urut' => 1,
-            'jam_breakdown' => sprintf('08:%02d', $ubah['nomor_urut'] ?? 1),
+            'jam_breakdown' => date('H:i', mktime(8, $ubah['nomor_urut'] ?? 1)),
             'id_mesin' => $this->mesinId,
             'tanggal_breakdown' => '2026-07-28',
             'tanggal_mulai_perbaikan' => '2026-07-28',
@@ -361,21 +361,21 @@ class BreakdownMesinBatchTest extends TestCase
         $this->assertSame(0, TransaksiBreakdownMesin::count());
     }
 
-    public function test_rows_json_menampung_50_baris_batas_server(): void
+    public function test_rows_json_menampung_100_baris_batas_server(): void
     {
         $rows = [];
-        for ($i = 1; $i <= 50; $i++) {
+        for ($i = 1; $i <= 100; $i++) {
             $rows[] = $this->baris(['nomor_urut' => $i]);
         }
 
         $this->kirimJson($rows)->assertRedirect(route('maintenance.breakdown.index'));
-        $this->assertSame(50, TransaksiBreakdownMesin::count());
+        $this->assertSame(100, TransaksiBreakdownMesin::count());
     }
 
-    public function test_lebih_dari_50_baris_ditolak(): void
+    public function test_lebih_dari_100_baris_ditolak(): void
     {
         $rows = [];
-        for ($i = 1; $i <= 51; $i++) {
+        for ($i = 1; $i <= 101; $i++) {
             $rows[] = $this->baris(['nomor_urut' => $i]);
         }
 

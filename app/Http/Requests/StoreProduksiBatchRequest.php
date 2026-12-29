@@ -18,7 +18,7 @@ class StoreProduksiBatchRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'rows' => 'required|array|min:1|max:50',
+            'rows' => 'required|array|min:1|max:100',
             'rows.*.tanggal_produksi' => 'required|date|after_or_equal:2020-01-01|before_or_equal:tomorrow',
             'rows.*.id_shift' => 'required|exists:master_shift,id',
             'rows.*.id_karyawan' => 'required|exists:master_karyawan,id',
@@ -90,7 +90,7 @@ class StoreProduksiBatchRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        /* 50 baris (batas rows.max di rules()) × field flat (13 pokok +
+        /* 100 baris (batas rows.max di rules()) × field flat (13 pokok +
          * hingga 4 NG + 4 dandori) bisa melewati max_input_vars bawaan PHP
          * (1000) — dikonfirmasi 1000 di mesin ini, dan hosting produksi
          * kemungkinan sama. PHP memotong $_POST diam-diam kalau itu
@@ -298,7 +298,7 @@ class StoreProduksiBatchRequest extends FormRequest
         return [
             'rows.required' => 'Minimal harus ada 1 baris untuk disimpan.',
             'rows.min' => 'Minimal harus ada 1 baris untuk disimpan.',
-            'rows.max' => 'Maksimal 50 baris per submit.',
+            'rows.max' => 'Maksimal 100 baris per submit.',
 
             'rows.*.tanggal_produksi.required' => 'Baris :position: Tanggal Produksi wajib diisi.',
             'rows.*.tanggal_produksi.date' => 'Baris :position: Tanggal Produksi tidak valid.',

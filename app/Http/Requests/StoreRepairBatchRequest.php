@@ -14,7 +14,7 @@ class StoreRepairBatchRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'rows' => 'required|array|min:1|max:50',
+            'rows' => 'required|array|min:1|max:100',
             'rows.*.tanggal_repair' => 'required|date|after_or_equal:2020-01-01|before_or_equal:tomorrow',
             'rows.*.id_shift' => 'required|exists:master_shift,id',
             'rows.*.id_karyawan' => 'required|exists:master_karyawan,id',
@@ -26,7 +26,7 @@ class StoreRepairBatchRequest extends FormRequest
     }
 
     /**
-     * 50 baris × field flat bisa melewati max_input_vars bawaan PHP (1000) —
+     * 100 baris × field flat bisa melewati max_input_vars bawaan PHP (1000) —
      * pola sama StoreProduksiBatchRequest. create.blade.php Repair mengirim
      * rows sebagai satu field JSON (rows_json), jadi diuraikan di sini dulu.
      */
@@ -78,7 +78,7 @@ class StoreRepairBatchRequest extends FormRequest
         return [
             'rows.required' => 'Minimal harus ada 1 baris untuk disimpan.',
             'rows.min' => 'Minimal harus ada 1 baris untuk disimpan.',
-            'rows.max' => 'Maksimal 50 baris per submit.',
+            'rows.max' => 'Maksimal 100 baris per submit.',
             'rows.*.tanggal_repair.required' => 'Baris :position: Tanggal Repair wajib diisi.',
             'rows.*.id_shift.required' => 'Baris :position: Shift wajib dipilih.',
             'rows.*.id_karyawan.required' => 'Baris :position: Operator wajib dipilih.',

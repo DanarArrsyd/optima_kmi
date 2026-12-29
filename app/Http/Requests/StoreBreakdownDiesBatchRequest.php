@@ -22,7 +22,7 @@ class StoreBreakdownDiesBatchRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'rows' => 'required|array|min:1|max:50',
+            'rows' => 'required|array|min:1|max:100',
             'rows.*.nomor_urut' => 'required|integer|min:1',
             'rows.*.id_part_proses' => 'required|exists:master_part_proses,id',
             // Batas atas `tomorrow`, bukan `today`: app timezone UTC, pabrik WIB (UTC+7).
@@ -63,7 +63,7 @@ class StoreBreakdownDiesBatchRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        /* 50 baris (batas rows.max di rules()) × field flat bisa melewati
+        /* 100 baris (batas rows.max di rules()) × field flat bisa melewati
          * max_input_vars bawaan PHP (1000). PHP memotong $_POST diam-diam
          * kalau itu terjadi, cuma menulis warning ke log. Halaman batch
          * mengirim rows sebagai satu field JSON (rows_json) supaya jumlah
@@ -94,7 +94,7 @@ class StoreBreakdownDiesBatchRequest extends FormRequest
     public function withValidator($validator): void
     {
         $validator->after(function ($validator) {
-            // Rule 'rows' (required|array|min:1|max:50) sudah gagal duluan —
+            // Rule 'rows' (required|array|min:1|max:100) sudah gagal duluan —
             // mis. rows_json berisi ratusan baris. Laravel tetap memanggil
             // after() apapun hasil rule dasar, jadi tanpa guard ini loop di
             // bawah tetap jalan penuh dan menembakkan satu query exists()
@@ -140,7 +140,7 @@ class StoreBreakdownDiesBatchRequest extends FormRequest
 
                 if (isset($dilihat[$noLkd])) {
                     // Tabrakan ANTAR BARIS. Sebut nomor baris lawannya —
-                    // operator sedang menatap sampai 50 baris dan harus tahu
+                    // operator sedang menatap sampai 100 baris dan harus tahu
                     // yang mana.
                     $validator->errors()->add(
                         "rows.{$i}.nomor_urut",
@@ -167,7 +167,7 @@ class StoreBreakdownDiesBatchRequest extends FormRequest
         return [
             'rows.required' => 'Minimal harus ada 1 baris untuk disimpan.',
             'rows.min' => 'Minimal harus ada 1 baris untuk disimpan.',
-            'rows.max' => 'Maksimal 50 baris per submit.',
+            'rows.max' => 'Maksimal 100 baris per submit.',
 
             'rows.*.nomor_urut.required' => 'Baris :position: Nomor Urut wajib diisi.',
             'rows.*.nomor_urut.integer' => 'Baris :position: Nomor Urut harus berupa angka.',

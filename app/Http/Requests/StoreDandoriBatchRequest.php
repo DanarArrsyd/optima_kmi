@@ -20,7 +20,7 @@ class StoreDandoriBatchRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'rows' => 'required|array|min:1|max:50',
+            'rows' => 'required|array|min:1|max:100',
             // Batas atas `tomorrow`, bukan `today`: app timezone UTC, pabrik WIB (UTC+7).
             'rows.*.tanggal' => 'required|date|after_or_equal:2020-01-01|before_or_equal:tomorrow',
             'rows.*.id_shift' => 'required|exists:master_shift,id',
@@ -66,7 +66,7 @@ class StoreDandoriBatchRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        /* 50 baris (batas rows.max di rules()) × field flat bisa melewati
+        /* 100 baris (batas rows.max di rules()) × field flat bisa melewati
          * max_input_vars bawaan PHP (1000). PHP memotong $_POST diam-diam
          * kalau itu terjadi, cuma menulis warning ke log. Halaman batch
          * mengirim rows sebagai satu field JSON (rows_json) supaya jumlah
@@ -93,7 +93,7 @@ class StoreDandoriBatchRequest extends FormRequest
         return [
             'rows.required' => 'Minimal harus ada 1 baris untuk disimpan.',
             'rows.min' => 'Minimal harus ada 1 baris untuk disimpan.',
-            'rows.max' => 'Maksimal 50 baris per submit.',
+            'rows.max' => 'Maksimal 100 baris per submit.',
 
             'rows.*.tanggal.required' => 'Baris :position: Tanggal wajib diisi.',
             'rows.*.tanggal.date' => 'Baris :position: Tanggal tidak valid.',

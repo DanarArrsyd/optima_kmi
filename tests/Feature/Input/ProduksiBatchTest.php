@@ -311,17 +311,17 @@ class ProduksiBatchTest extends TestCase
         $this->assertSame(0, TransaksiProduksi::count());
     }
 
-    public function test_rows_json_menampung_50_baris_batas_server(): void
+    public function test_rows_json_menampung_100_baris_batas_server(): void
     {
-        // 50 baris lewat rows[] flat (cara lama) melebihi max_input_vars PHP
-        // (1051 > 1000 bawaan) sebelum sampai ke sini sama sekali — PHP akan
+        // 100 baris lewat rows[] flat (cara lama) melebihi max_input_vars PHP
+        // (1000 bawaan) sebelum sampai ke sini sama sekali — PHP akan
         // memotong $_POST diam-diam. Lewat rows_json jumlah variabel POST
-        // tetap konstan berapa pun banyaknya baris, jadi batas 50 baris di
+        // tetap konstan berapa pun banyaknya baris, jadi batas 100 baris di
         // rules() (bukan max_input_vars) yang jadi penentu. Satu mesin per
         // baris supaya tidak ada satu pun yang bentrok jam — itu di luar apa
         // yang mau dibuktikan test ini.
         $rows = [];
-        for ($i = 0; $i < 50; $i++) {
+        for ($i = 0; $i < 100; $i++) {
             $mesin = MasterMesin::create([
                 'id_mesin' => sprintf('B-%03d', $i),
                 'nama_mesin' => "MESIN {$i}",
@@ -334,7 +334,15 @@ class ProduksiBatchTest extends TestCase
 
         $this->kirimJson($rows)->assertRedirect(route('input.produksi.index'))->assertSessionHas('success');
 
-        $this->assertSame(50, TransaksiProduksi::count());
+        $this->assertSame(100, TransaksiProduksi::count());
+    }
+
+    public function test_lebih_dari_100_baris_ditolak(): void
+    {
+        $this->kirimJson(array_fill(0, 101, $this->baris()))
+            ->assertSessionHasErrors(['rows' => 'Maksimal 100 baris per submit.']);
+
+        $this->assertSame(0, TransaksiProduksi::count());
     }
 
     public function test_string_kosong_di_rows_json_jadi_null(): void

@@ -243,7 +243,7 @@ class HalamanBatchProduksiTest extends TestCase
 
     public function test_form_submit_kirim_rows_json_bukan_input_per_baris(): void
     {
-        // 50 baris (batas server) × field flat per baris tembus max_input_vars
+        // 100 baris (batas server) × field flat per baris tembus max_input_vars
         // bawaan PHP; rows_json satu field menghindarinya. Jangkarkan ke markup
         // <form id="formBatch"> itu sendiri, bukan seluruh halaman — formBaris
         // (form SAVE TO DRAFT) juga punya banyak <input> yang tidak relevan.
