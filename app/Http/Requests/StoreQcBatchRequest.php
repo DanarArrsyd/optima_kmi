@@ -19,7 +19,7 @@ class StoreQcBatchRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'rows' => 'required|array|min:1|max:100',
+            'rows' => 'required|array|min:1|max:200',
             'rows.*.tgl_pengecekan' => 'required|date|after_or_equal:2020-01-01|before_or_equal:tomorrow',
             'rows.*.tgl_produksi_part' => 'required|date|after_or_equal:2020-01-01|before_or_equal:tomorrow',
             'rows.*.id_shift' => 'required|exists:master_shift,id',
@@ -63,7 +63,7 @@ class StoreQcBatchRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        /* 100 baris (batas rows.max di rules()) × field flat bisa melewati
+        /* 200 baris (batas rows.max di rules()) × field flat bisa melewati
          * max_input_vars bawaan PHP (1000). PHP memotong $_POST diam-diam
          * kalau itu terjadi, cuma menulis warning ke log. Halaman batch
          * mengirim rows sebagai satu field JSON (rows_json) supaya jumlah
@@ -144,7 +144,7 @@ class StoreQcBatchRequest extends FormRequest
         return [
             'rows.required' => 'Minimal harus ada 1 baris untuk disimpan.',
             'rows.min' => 'Minimal harus ada 1 baris untuk disimpan.',
-            'rows.max' => 'Maksimal 100 baris per submit.',
+            'rows.max' => 'Maksimal 200 baris per submit.',
 
             'rows.*.tgl_pengecekan.required' => 'Baris :position: Tanggal Pengecekan wajib diisi.',
             'rows.*.tgl_pengecekan.date' => 'Baris :position: Tanggal Pengecekan tidak valid.',

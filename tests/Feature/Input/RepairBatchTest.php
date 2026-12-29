@@ -53,20 +53,20 @@ class RepairBatchTest extends TestCase
         $this->assertDatabaseCount('transaksi_repair', 2);
     }
 
-    public function test_batas_100_baris_per_submit(): void
+    public function test_batas_200_baris_per_submit(): void
     {
         $rows = [];
-        for ($i = 0; $i < 101; $i++) {
+        for ($i = 0; $i < 201; $i++) {
             $rows[] = $this->baris(['tanggal_repair' => date('Y-m-d', strtotime("2026-09-01 -{$i} day"))]);
         }
 
         $this->post(route('input.repair.batch'), ['rows_json' => json_encode($rows)])
-            ->assertSessionHasErrors(['rows' => 'Maksimal 100 baris per submit.']);
+            ->assertSessionHasErrors(['rows' => 'Maksimal 200 baris per submit.']);
         $this->assertDatabaseCount('transaksi_repair', 0);
 
-        $this->post(route('input.repair.batch'), ['rows_json' => json_encode(array_slice($rows, 0, 100))])
+        $this->post(route('input.repair.batch'), ['rows_json' => json_encode(array_slice($rows, 0, 200))])
             ->assertRedirect(route('input.repair.index'));
-        $this->assertDatabaseCount('transaksi_repair', 100);
+        $this->assertDatabaseCount('transaksi_repair', 200);
     }
 
     public function test_batch_menolak_baris_tanpa_qty(): void
