@@ -81,8 +81,8 @@ class BreakdownMesinController extends Controller
     /** Filter dock, sudah berisi nilai bawaan. Kuncinya = nama variabel di view. */
     private function bacaFilter(Request $request): array
     {
-        $dateFrom = $request->input('date_from', date('Y-m-01'));
-        $dateTo = $request->input('date_to', date('Y-m-d'));
+        $dateFrom = $request->input('date_from', now()->format('Y-m-01'));
+        $dateTo = $request->input('date_to', now()->toDateString());
         $mesinIds = $this->mesinIds($request, 'mesin_id');
 
         /* Rentang tanggal bisa dimatikan lewat centang di dock; bawaannya
