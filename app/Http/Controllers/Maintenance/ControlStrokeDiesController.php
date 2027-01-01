@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Maintenance;
 
 use App\Exports\TabelExport;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Maintenance\Concerns\MencetakJadwalPreventive;
 use App\Models\DiesPreventiveLog;
 use App\Models\MasterKaryawan;
 use App\Models\MasterPartProses;
@@ -12,7 +13,6 @@ use App\Models\PreventiveScheduleItem;
 use App\Services\KalenderKerjaService;
 use App\Services\MaintenanceDiesDashboardService;
 use App\Services\PreventiveScheduleService;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
@@ -21,6 +21,8 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ControlStrokeDiesController extends Controller
 {
+    use MencetakJadwalPreventive;
+
     public function __construct(private MaintenanceDiesDashboardService $svc) {}
 
     public function index()
@@ -172,26 +174,11 @@ class ControlStrokeDiesController extends Controller
     }
 
     /** Admin-only. */
-    public function schedulePdf()
+    public function schedulePdf(Request $request)
     {
         abort_if(! auth()->user()->hasRole('admin'), 403);
 
-        $bulan = now()->timezone('Asia/Jakarta')->startOfMonth();
-        $schedule = PreventiveSchedule::where('bulan', $bulan->toDateString())
-            ->where('jenis', 'dies')
-            ->with(['items' => fn ($q) => $q->whereNotNull('tanggal_rencana')->with('partProses.part', 'partProses.preventiveLogs')])
-            ->first();
-
-        $pdf = Pdf::loadView('maintenance.preventive-schedule-pdf', [
-            'jenis' => 'dies',
-            'schedule' => $schedule,
-            'bulan' => $bulan,
-            'svc' => $this->svc,
-        ])->setPaper('a4', 'landscape');
-
-        $namaFile = str_replace('/', '-', $schedule->nomor_dokumen ?? 'schedule-dies').'.pdf';
-
-        return $pdf->stream($namaFile);
+        return $this->cetakJadwal($request, 'dies', $this->svc);
     }
 
     public function scheduleGenerate(PreventiveScheduleService $preventiveSvc)

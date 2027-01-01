@@ -12,9 +12,7 @@
     <div class="erp-tb">
         <span style="font-weight:600"><i class="bi bi-calendar-week me-1"></i>Edit Jadwal Preventive Dies</span>
         <span class="erp-tb-sp"></span>
-        <a href="{{ route('maintenance.control-stroke-dies.schedule-pdf') }}" target="_blank" class="erp-tb-btn">
-            <i class="bi bi-file-earmark-pdf"></i>Schedule PDF
-        </a>
+        <x-jadwal-pdf jenis="dies" />
         <a href="{{ route('maintenance.control-stroke-dies') }}" class="erp-tb-btn">
             <i class="bi bi-arrow-left"></i>Kembali
         </a>
