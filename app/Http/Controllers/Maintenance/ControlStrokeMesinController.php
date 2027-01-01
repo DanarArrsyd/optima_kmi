@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Maintenance;
 
 use App\Exports\TabelExport;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Maintenance\Concerns\MencetakJadwalPreventive;
 use App\Models\MasterKaryawan;
 use App\Models\MasterMesin;
 use App\Models\MesinPreventiveLog;
@@ -12,7 +13,6 @@ use App\Models\PreventiveScheduleItem;
 use App\Services\KalenderKerjaService;
 use App\Services\MaintenanceDashboardService;
 use App\Services\PreventiveScheduleService;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
@@ -20,6 +20,8 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ControlStrokeMesinController extends Controller
 {
+    use MencetakJadwalPreventive;
+
     public function __construct(private MaintenanceDashboardService $svc) {}
 
     public function index()
@@ -150,26 +152,11 @@ class ControlStrokeMesinController extends Controller
     }
 
     /** Admin-only. */
-    public function schedulePdf()
+    public function schedulePdf(Request $request)
     {
         abort_if(! auth()->user()->hasRole('admin'), 403);
 
-        $bulan = now()->timezone('Asia/Jakarta')->startOfMonth();
-        $schedule = PreventiveSchedule::where('bulan', $bulan->toDateString())
-            ->where('jenis', 'mesin')
-            ->with(['items' => fn ($q) => $q->whereNotNull('tanggal_rencana')->with('mesin.preventiveLogs')])
-            ->first();
-
-        $pdf = Pdf::loadView('maintenance.preventive-schedule-pdf', [
-            'jenis' => 'mesin',
-            'schedule' => $schedule,
-            'bulan' => $bulan,
-            'svc' => $this->svc,
-        ])->setPaper('a4', 'landscape');
-
-        $namaFile = str_replace('/', '-', $schedule->nomor_dokumen ?? 'schedule-mesin').'.pdf';
-
-        return $pdf->stream($namaFile);
+        return $this->cetakJadwal($request, 'mesin', $this->svc);
     }
 
     public function scheduleGenerate(PreventiveScheduleService $preventiveSvc)

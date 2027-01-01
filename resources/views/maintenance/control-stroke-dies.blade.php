@@ -40,9 +40,7 @@
     @endif
     <a href="{{ route('maintenance.control-stroke-dies') }}" class="erp-tb-btn"><i class="bi bi-arrow-clockwise"></i>Refresh</a>
     @if(auth()->user()->hasRole('admin'))
-    <a href="{{ route('maintenance.control-stroke-dies.schedule-pdf') }}" target="_blank" class="erp-tb-btn">
-        <i class="bi bi-file-earmark-pdf"></i>Schedule PDF
-    </a>
+    <x-jadwal-pdf jenis="dies" />
     <a href="{{ route('maintenance.control-stroke-dies.schedule-edit') }}" class="erp-tb-btn">
         <i class="bi bi-calendar-week"></i>Edit Jadwal
     </a>
