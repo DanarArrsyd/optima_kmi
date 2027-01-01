@@ -342,6 +342,7 @@ Route::middleware('auth')->group(function () {
         Route::get('availability/control-stroke-mesin/schedule-pdf', [ControlStrokeMesinController::class, 'schedulePdf'])->name('control-stroke-mesin.schedule-pdf');
         Route::get('availability/control-stroke-mesin/schedule', [ControlStrokeMesinController::class, 'scheduleEdit'])->name('control-stroke-mesin.schedule-edit');
         Route::get('availability/control-stroke-dies/schedule-pdf', [ControlStrokeDiesController::class, 'schedulePdf'])->name('control-stroke-dies.schedule-pdf');
+        Route::get('availability/control-stroke-dies/schedule-tahunan-pdf', [ControlStrokeDiesController::class, 'scheduleTahunanPdf'])->name('control-stroke-dies.schedule-tahunan-pdf');
         Route::get('availability/control-stroke-dies/schedule', [ControlStrokeDiesController::class, 'scheduleEdit'])->name('control-stroke-dies.schedule-edit');
     });
 

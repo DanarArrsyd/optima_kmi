@@ -43,6 +43,7 @@ class JadwalPreventiveCetak
             return [
                 'kode' => $jenis === 'mesin' ? $target?->id_mesin : $target?->part?->part_no,
                 'nama' => $jenis === 'mesin' ? $target?->nama_mesin : $target?->part?->part_name,
+                'customer' => $jenis === 'dies' ? $target?->part?->customer : null,
                 'proses' => $jenis === 'dies' ? trim("{$target?->id_proses} – {$target?->nama_proses}", ' –') : null,
                 'threshold' => (int) $item->threshold_snapshot,
                 'stroke' => $strokeLive && $target ? $svc->currentStrokeFor($target) : (int) $item->stroke_snapshot,

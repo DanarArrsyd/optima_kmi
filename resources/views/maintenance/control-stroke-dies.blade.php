@@ -41,6 +41,7 @@
     <a href="{{ route('maintenance.control-stroke-dies') }}" class="erp-tb-btn"><i class="bi bi-arrow-clockwise"></i>Refresh</a>
     @if(auth()->user()->hasRole('admin'))
     <x-jadwal-pdf jenis="dies" />
+    <x-jadwal-tahunan />
     <a href="{{ route('maintenance.control-stroke-dies.schedule-edit') }}" class="erp-tb-btn">
         <i class="bi bi-calendar-week"></i>Edit Jadwal
     </a>

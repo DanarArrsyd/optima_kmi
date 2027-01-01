@@ -220,6 +220,7 @@ class MaintenanceDiesDashboardService
                 'id_part_proses' => $pr->id,
                 'kode_mesin' => $pr->part?->part_no,
                 'nama_mesin' => $pr->part?->part_name,
+                'id_proses' => $pr->id_proses,
                 'nama_proses' => $pr->nama_proses,
                 'customer' => $pr->part?->customer,
                 'current_stroke' => $currentStroke,

@@ -10,13 +10,17 @@ use App\Models\MasterKaryawan;
 use App\Models\MasterPartProses;
 use App\Models\PreventiveSchedule;
 use App\Models\PreventiveScheduleItem;
+use App\Services\JadwalPreventiveTahunan;
 use App\Services\KalenderKerjaService;
 use App\Services\MaintenanceDiesDashboardService;
 use App\Services\PreventiveScheduleService;
+use App\View\Components\JadwalTahunan;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ControlStrokeDiesController extends Controller
@@ -174,6 +178,29 @@ class ControlStrokeDiesController extends Controller
     }
 
     /** Admin-only. */
+    /** PDF jadwal setahun, satu customer. Perkiraan untuk perencanaan, bukan jadwal kerja. */
+    public function scheduleTahunanPdf(Request $request, JadwalPreventiveTahunan $jadwal)
+    {
+        abort_if(! auth()->user()->hasRole('admin'), 403);
+
+        $pilihan = $request->validate([
+            'customer' => ['required', 'string', Rule::in(JadwalTahunan::customerTersedia())],
+            'tahun' => ['required', 'integer', Rule::in(JadwalTahunan::tahunTersedia())],
+        ], [
+            'customer.*' => 'Pilih customer dari daftar.',
+            'tahun.*' => 'Pilih tahun dari daftar.',
+        ]);
+        $tahun = (int) $pilihan['tahun'];
+        $customer = $pilihan['customer'];
+
+        $pdf = Pdf::loadView('maintenance.preventive-schedule-tahunan-pdf', [
+            'tahun' => $tahun, 'customer' => $customer, ...$jadwal->susun($tahun, $customer),
+        ])->setPaper('a3', 'landscape');
+        $this->nomoriHalaman($pdf);
+
+        return $pdf->stream("schedule-dies-{$tahun}-".preg_replace('/[^A-Za-z0-9]+/', '-', $customer).'.pdf');
+    }
+
     public function schedulePdf(Request $request)
     {
         abort_if(! auth()->user()->hasRole('admin'), 403);

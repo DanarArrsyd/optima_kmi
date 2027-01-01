@@ -15,7 +15,7 @@
 
     table.info { width: 100%; border-collapse: collapse; margin-bottom: 6px; font-size: 8.5px; }
     table.info td { padding: 0; vertical-align: middle; }
-    table.info .legenda { text-align: right; }
+    table.info .legenda { text-align: right; padding-right: 6px; }
     .kotak { display: inline-block; width: 11px; height: 9px; line-height: 9px; border: 1px solid #333; text-align: center; font-weight: bold; margin: 0 2px 0 9px; }
     .plan-warna { background: #facc15; }
     .act-warna { background: #86efac; }
@@ -42,6 +42,7 @@
     table.sched tr.baris-act { page-break-before: avoid; }
     table.sched td.nama-col { text-align: left; }
     table.sched .col-no { width: 3%; }
+    table.sched .col-cust { width: 4%; }
     table.sched .col-nama { width: 13%; }
     table.sched .col-id { width: 6%; }
     table.sched .col-std { width: 6%; }
@@ -112,7 +113,7 @@
     // yang sama persis — tanpa kolom PROSES, PIC MTC Dies nebak sendiri proses mana
     // yang dimaksud. Mesin nol masalah ini (1 mesin = 1 baris), jadi kolom ini
     // KHUSUS dies.
-    $lebarLabel = $jenis === 'dies' ? 49 : 39;
+    $lebarLabel = $jenis === 'dies' ? 53 : 39;
     // Kolom label total $lebarLabel% lebar tabel (lihat .col-* di style), sisanya
     // dibagi RATA ke tiap kolom tanggal — supaya "9" dan "16" sama lebar, bukan
     // angka 1-digit dikempesin.
@@ -129,6 +130,9 @@
     <thead>
         <tr>
             <th rowspan="2" class="col-no">NO</th>
+            @if ($jenis === 'dies')
+                <th rowspan="2" class="col-cust">CUST.</th>
+            @endif
             <th rowspan="2" class="col-nama">{{ $labelNama }}</th>
             <th rowspan="2" class="col-id">{{ $labelKode }}</th>
             @if ($jenis === 'dies')
@@ -149,6 +153,9 @@
         @foreach ($baris as $i => $r)
             <tr>
                 <td rowspan="2" class="col-no">{{ $i + 1 }}</td>
+                @if ($jenis === 'dies')
+                    <td rowspan="2" class="col-cust">{{ $r['customer'] }}</td>
+                @endif
                 <td rowspan="2" class="col-nama nama-col">{{ $r['nama'] }}</td>
                 <td rowspan="2" class="col-id">{{ $r['kode'] }}</td>
                 @if ($jenis === 'dies')
@@ -182,6 +189,7 @@
         <thead>
             <tr>
                 <th>NO</th>
+                @if ($jenis === 'dies')<th>CUST.</th>@endif
                 <th>{{ $labelNama }}</th>
                 <th>{{ $labelKode }}</th>
                 @if ($jenis === 'dies')<th>PROSES</th>@endif
@@ -194,6 +202,7 @@
             @foreach ($backlog as $i => $r)
             <tr>
                 <td>{{ $i + 1 }}</td>
+                @if ($jenis === 'dies')<td>{{ $r['customer'] }}</td>@endif
                 <td class="kiri">{{ $r['nama'] }}</td>
                 <td>{{ $r['kode'] }}</td>
                 @if ($jenis === 'dies')<td>{{ $r['proses'] }}</td>@endif
@@ -259,7 +268,7 @@
 
 @endif
 
-<div class="printed-at">Printed on OPTIMA, at {{ now()->timezone('Asia/Jakarta')->format('d.m.Y H:i:s') }}</div>
+@include('maintenance.partials.jadwal-dicetak')
 
 </body>
 </html>
