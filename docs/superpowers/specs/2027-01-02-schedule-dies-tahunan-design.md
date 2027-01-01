@@ -34,5 +34,7 @@ selama setahun, untuk perencanaan. Acuan kerja harian tetap jadwal bulanan.
 ## Batas
 
 Riwayat LHP baru rutin sejak Juni 2026, jadi pola musiman belum terbaca. Uji
-balik Sep–Nov 2026: laju 90 hari meleset sekitar 48% per dies. PDF menyebutnya
-perkiraan.
+balik Sep–Nov 2026: laju 90 hari meleset sekitar 48% per dies.
+
+Revisi 2 Januari 2027 (Danar): teks ringkasan dihapus dan legenda cukup Jadwal
+Preventive, Realisasi, Terlambat. Perkiraan tidak dibedakan warnanya.

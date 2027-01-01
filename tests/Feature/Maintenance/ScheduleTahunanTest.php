@@ -142,7 +142,6 @@ class ScheduleTahunanTest extends TestCase
 
         $this->assertSame(['A', 'B'], array_column($hasil['baris'], 'nama'));
         $this->assertSame(['2-1' => 2], $hasil['total']);
-        $this->assertSame(1, $hasil['tanpa_pm'], 'JARANG tidak butuh preventive tahun ini');
     }
 
     /** Dies baru 30 hari jalan tidak boleh dibagi 90: lajunya jadi sepertiga. */
@@ -194,6 +193,9 @@ class ScheduleTahunanTest extends TestCase
         $this->assertStringContainsString('>CUST.<', $html);
         $this->assertStringContainsString('by Rina Admin', $html);
         $this->assertSame(12, substr_count($html, '>W4<'));
+        preg_match_all('/<span class="kotak [^>]*>!?<\/span>([A-Za-z ]+)/', $html, $legenda);
+        $this->assertSame(['Jadwal Preventive', 'Realisasi', 'Terlambat'], array_map('trim', $legenda[1]));
+        $this->assertStringNotContainsString('Dies terjadwal', $html);
     }
 
     public function test_hanya_admin_yang_boleh_mencetak(): void

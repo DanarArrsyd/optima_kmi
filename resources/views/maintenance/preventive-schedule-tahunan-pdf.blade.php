@@ -31,8 +31,7 @@
     table.sched tr.baris-act, table.sched tr.total { page-break-before: avoid; }
 
     /* !important: mengalahkan latar sel bawaan tabel di atas. */
-    .rencana { background: #facc15 !important; }
-    .perkiraan { background: #fef08a !important; }
+    .rencana, .perkiraan { background: #facc15 !important; }
     .terlambat { background: #fb923c !important; font-weight: bold; }
     .act { background: #86efac !important; }
 
@@ -41,7 +40,6 @@
 </head>
 <body>
 @php
-    $jumlahPlan = array_sum($total);
     $minggu = [];
     for ($b = 1; $b <= 12; $b++) {
         for ($w = 1; $w <= 4; $w++) {
@@ -58,16 +56,9 @@
 
 <table class="info">
     <tr>
-        <td>
-            Dies terjadwal: <strong>{{ count($baris) }}</strong> &nbsp;|&nbsp;
-            Total preventive: <strong>{{ $jumlahPlan }}</strong> &nbsp;|&nbsp;
-            Tidak perlu preventive tahun ini: <strong>{{ $tanpa_pm }}</strong><br>
-            Perkiraan dihitung dari laju stroke {{ \App\Services\JadwalPreventiveTahunan::HARI_LAJU }} hari terakhir dengan batas {{ number_format(\App\Services\MaintenanceDiesDashboardService::STROKE_THRESHOLD, 0, ',', '.') }} stroke, dan dapat berubah mengikuti produksi.
-        </td>
         <td class="legenda">
-            <span class="kotak rencana"></span>Jadwal bulanan
-            <span class="kotak perkiraan"></span>Perkiraan
-            <span class="kotak act"></span>Realisasi (ACT)
+            <span class="kotak rencana"></span>Jadwal Preventive
+            <span class="kotak act"></span>Realisasi
             <span class="kotak terlambat">!</span>Terlambat<br>
             W1 = tanggal 1&ndash;7, W2 = 8&ndash;14, W3 = 15&ndash;21, W4 = 22&ndash;akhir bulan
         </td>

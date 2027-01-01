@@ -31,7 +31,6 @@ class JadwalPreventiveTahunan
      * @return array{
      *     baris: list<array{customer: ?string, nama: ?string, kode: ?string, proses: string, stroke_bulan: int, plan: array<string, string>, act: list<string>}>,
      *     total: array<string, int>,
-     *     tanpa_pm: int,
      * }
      */
     public function susun(int $tahun, string $customer): array
@@ -96,7 +95,7 @@ class JadwalPreventiveTahunan
         }
         uksort($total, self::urutMinggu(...));
 
-        return ['baris' => $tampil->all(), 'total' => $total, 'tanpa_pm' => $baris->count() - $tampil->count()];
+        return ['baris' => $tampil->all(), 'total' => $total];
     }
 
     /** W1 = tanggal 1-7, W2 = 8-14, W3 = 15-21, W4 = 22-akhir bulan. */
