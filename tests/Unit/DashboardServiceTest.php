@@ -16,8 +16,8 @@ use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 /**
- * VCB aggregation. Menjaga business logic yang halus: achievement Produksi = rata-rata
- * PER-SESI (bukan total qty / total target), sedangkan Mesin & Quality = total-based.
+ * VCB aggregation. Achievement Produksi & Mesin = Cara B (Σqty ÷ Σtarget, baris
+ * ber-SPH standar saja; rincian di AchievementProduksiTest). Quality = total-based.
  */
 class DashboardServiceTest extends TestCase
 {
@@ -52,7 +52,7 @@ class DashboardServiceTest extends TestCase
         ]);
     }
 
-    public function test_vcb_produksi_achievement_is_per_session_average(): void
+    public function test_vcb_produksi_achievement_is_pooled_by_work_hours(): void
     {
         $b = $this->base();
         // Sesi 1: 8 jam, 4000 pcs, SPH std 500 → sph_act 500 → 100%.
@@ -63,10 +63,10 @@ class DashboardServiceTest extends TestCase
         $rows = $this->svc->getVcbProduksi(Carbon::parse('2026-07-01'), Carbon::parse('2026-07-31'));
 
         $this->assertCount(1, $rows);
-        // Rata-rata per-sesi (100 + 50) / 2 = 75 — BUKAN total 5000/(4000+2000)=83.3.
-        $this->assertEqualsWithDelta(75.0, $rows[0]['achievement_pct'], 0.01);
+        // Cara B: 5000 / (4000+2000) = 83,33 — BUKAN rata-rata per sesi (100+50)/2 = 75.
+        $this->assertEqualsWithDelta(83.33, $rows[0]['achievement_pct'], 0.01);
         $this->assertSame(5000, $rows[0]['total_qty_aktual']);
-        $this->assertEqualsWithDelta(375, $rows[0]['avg_actual_sph'], 0.01); // (500+250)/2
+        $this->assertEqualsWithDelta(417, $rows[0]['avg_actual_sph'], 0.01); // 5000 / 12 jam
         $this->assertSame('danger', $rows[0]['traffic_light']); // <100
     }
 

@@ -26,30 +26,23 @@ class DashboardService
             $totalTargetQty = $rows->sum(fn ($r) => $this->durationHours($r->jam_start, $r->jam_finish) * ($r->partProses?->sph_standar_produksi ?? 0)
             );
 
-            // Opsi A: rata-rata per sesi (bobot sama) — SPH ACT vs SPH STD per sesi
-            $sessionsWithStd = $rows->filter(fn ($r) => ($r->partProses?->sph_standar_produksi ?? 0) > 0);
-            $sessionCount = $sessionsWithStd->count();
-
-            $avgSphStd = $sessionCount > 0
-                ? round($sessionsWithStd->avg(fn ($r) => $r->partProses->sph_standar_produksi), 0)
-                : 0;
-            $avgActualSph = $sessionCount > 0
-                ? round($sessionsWithStd->avg(fn ($r) => $r->sph_aktual), 0)
-                : 0;
-            $achievementPct = $sessionCount > 0
-                ? round($sessionsWithStd->avg(fn ($r) => $r->sph_aktual / $r->partProses->sph_standar_produksi * 100
-                ), 2)
-                : 0;
+            // Cara B — satu definisi untuk semua halaman, lihat AchievementProduksi.
+            $achv = AchievementProduksi::hitung($rows);
+            $achievementPct = AchievementProduksi::pctAtauNol($achv);
+            $avgSphStd = $achv['sph_std'];
+            $avgActualSph = $achv['sph_act'];
 
             return [
                 'id_karyawan' => $rows->first()->id_karyawan,
                 'karyawan' => $rows->first()->karyawan?->nama_karyawan ?? '—',
                 'total_qty_aktual' => $totalQtyAktual,
-                'total_target_qty' => round($totalTargetQty, 2),
+                'total_target_qty' => $achv['target'],
                 'total_duration_hours' => round($totalDurationHours, 2),
                 'achievement_pct' => $achievementPct,
                 'avg_actual_sph' => $avgActualSph,
                 'avg_sph_std' => $avgSphStd,
+                'qty_berstandar' => $achv['qty_berstandar'],
+                'sesi_tanpa_std' => $achv['sesi_tanpa_std'],
                 'traffic_light' => $this->getTrafficLight($achievementPct),
                 'detail' => $rows->map(fn ($r) => [
                     'tanggal' => $r->tanggal_produksi instanceof \Carbon\Carbon
@@ -87,20 +80,11 @@ class DashboardService
             $totalTargetQty = $dayRows->sum(fn ($r) => $this->durationHours($r->jam_start, $r->jam_finish) * ($r->partProses?->sph_standar_produksi ?? 0)
             );
 
-            // Opsi A: rata-rata per sesi (bobot sama)
-            $sessionsWithStd = $dayRows->filter(fn ($r) => ($r->partProses?->sph_standar_produksi ?? 0) > 0);
-            $sessionCount = $sessionsWithStd->count();
-
-            $avgSphStd = $sessionCount > 0
-                ? (int) round($sessionsWithStd->avg(fn ($r) => $r->partProses->sph_standar_produksi))
-                : 0;
-            $avgSphAct = $sessionCount > 0
-                ? (int) round($sessionsWithStd->avg(fn ($r) => $r->sph_aktual))
-                : 0;
-            $achievementPct = $sessionCount > 0
-                ? round($sessionsWithStd->avg(fn ($r) => $r->sph_aktual / $r->partProses->sph_standar_produksi * 100
-                ), 1)
-                : 0;
+            // Cara B — satu definisi untuk semua halaman, lihat AchievementProduksi.
+            $achv = AchievementProduksi::hitung($dayRows);
+            $achievementPct = round(AchievementProduksi::pctAtauNol($achv), 1);
+            $avgSphStd = $achv['sph_std'];
+            $avgSphAct = $achv['sph_act'];
 
             return [
                 'tanggal' => Carbon::parse($date)->format('d/m/y'),
@@ -108,6 +92,7 @@ class DashboardService
                 'achievement_pct' => $achievementPct,
                 'avg_sph_std' => $avgSphStd,
                 'avg_sph_act' => $avgSphAct,
+                'sesi_tanpa_std' => $achv['sesi_tanpa_std'],
                 'traffic_light' => $this->getTrafficLight($achievementPct),
                 'sessions' => $dayRows->map(fn ($r) => [
                     'mesin' => $r->mesin?->id_mesin ?? '—',
@@ -146,9 +131,9 @@ class DashboardService
             $totalTargetQty = $rows->sum(fn ($r) => $this->durationHours($r->jam_start, $r->jam_finish) * ($r->partProses?->sph_standar_produksi ?? 0)
             );
 
-            $achievementPct = $totalTargetQty > 0
-                ? round(($totalQtyAktual / $totalTargetQty) * 100, 2)
-                : 0;
+            // Cara B — satu definisi untuk semua halaman, lihat AchievementProduksi.
+            $achv = AchievementProduksi::hitung($rows);
+            $achievementPct = AchievementProduksi::pctAtauNol($achv);
             $avgActualSph = $totalDurationHours > 0
                 ? round($totalQtyAktual / $totalDurationHours, 2)
                 : 0;
@@ -161,10 +146,12 @@ class DashboardService
                 'line' => $mesin?->line ?? '—',
                 'tipe_mesin' => $mesin?->tipe_mesin ?? '—',
                 'total_qty_aktual' => $totalQtyAktual,
-                'total_target_qty' => round($totalTargetQty, 2),
+                'total_target_qty' => $achv['target'],
                 'total_duration_hours' => round($totalDurationHours, 2),
                 'achievement_pct' => $achievementPct,
                 'avg_actual_sph' => $avgActualSph,
+                'qty_berstandar' => $achv['qty_berstandar'],
+                'sesi_tanpa_std' => $achv['sesi_tanpa_std'],
                 'traffic_light' => $this->getTrafficLight($achievementPct),
             ];
         })->values()->toArray();

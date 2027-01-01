@@ -194,7 +194,9 @@ async function loadData() {
                 <td>${Number(row.total_target_qty).toLocaleString()}</td>
                 <td>${Number(row.total_qty_aktual).toLocaleString()}</td>
                 <td>${row.total_duration_hours}</td>
-                <td><span class="badge ${badge}">${row.achievement_pct}%</span></td>
+                <td><span class="badge ${badge}">${row.achievement_pct}%</span>${row.sesi_tanpa_std > 0
+                    ? ` <span style="color:#b45309;font-size:10px" title="${row.sesi_tanpa_std} sesi tanpa SPH standar, tidak dihitung di achievement">(${row.sesi_tanpa_std} tanpa std)</span>`
+                    : ''}</td>
                 <td>${row.avg_actual_sph}</td>
             </tr>`;
         }).join('');
